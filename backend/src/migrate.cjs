@@ -1,0 +1,1 @@
+const fs=require('node:fs');const path=require('node:path');const db=require('./db.cjs');(async()=>{const sql=fs.readFileSync(path.join(__dirname,'../migrations/001_schema.sql'),'utf8');await db.query(sql);console.log('PostgreSQL migration applied');await db.end()})().catch(async e=>{console.error(e.message);await db.end();process.exit(1)});
