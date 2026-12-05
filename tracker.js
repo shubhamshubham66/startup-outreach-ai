@@ -38,7 +38,7 @@ if(value==='test-sent'&&!confirm('This is only a manual self-report. Did you sen
 if(!store.setStatus(f.id,value,'Manually set status to '+label[value])){alert('Could not save status in this browser.');select.value=entry.status;return}
 render();
 });
-controls.append(edit,test,statusLabel,select);article.append(controls);return article
+const realTest=el('button','cloud-test','Send self-only test (cloud)');realTest.type='button';realTest.dataset.founderId=f.id;controls.append(edit,test,realTest,statusLabel,select);article.append(controls);return article
 }
 function renderActivities(){const ol=$('activityList');ol.replaceChildren();const events=store.events();if(!events.length){ol.append(el('li','', 'No recorded activity yet.'));return}for(const event of events.slice(0,35)){const item=el('li'),f=byId[event.founderId],text=el('strong','',(f?f.name+' · ':'')+event.detail),when=el('span','',timestamp(event.at));item.append(text,when);ol.append(item)}}
 function render(){const all=entries();renderSummary(all);const q=search.value.trim().toLowerCase();const filtered=all.filter(x=>(filter.value==='all'||x.status===filter.value)&&(!q||(x.founder.name+' '+x.founder.company+' '+x.draft.subject).toLowerCase().includes(q)));
