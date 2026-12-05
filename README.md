@@ -7,7 +7,7 @@ A static HTML/CSS/JavaScript prototype for the Proofr founding-engineer assignme
 - **Step 1:** Responsive landing page (`index.html`, `styles.css`)
 - **Step 2:** Manual profile onboarding, local validation and browser-local profile saving (`profile.html`, `profile.css`, `profile.js`)
 - **Step 3:** Working founder discovery UI, search, filters, sorting, explainable matching, bookmarks and sourced founder detail dialog (`discover.html`, `discover.css`, `discover.js`, `founders-data.js`)
-- **Next:** Email drafting/test send, outreach tracking, persistent database and deployment
+- **Step 4:** Founder-linked email composer, deterministic fact-based drafts, editable subject/body, browser-local draft saving, restoring, copying, and discarding (`compose.html`, `compose.css`, `compose.js`)\n- **Next:** Self-only test-send, outreach tracking, persistent database and deployment
 
 ## Run locally
 
@@ -15,7 +15,7 @@ A static HTML/CSS/JavaScript prototype for the Proofr founding-engineer assignme
 2. Open `index.html` in a browser or serve the folder using VS Code Live Server.
 3. Select **Get started**, fill in a profile, and click **Save my profile**.
 4. Select **Discover founders** from the profile page. Search founders/companies/topics, filter industry or Indian location, toggle saved only, sort results, open details and bookmark founders.
-5. To test relevance, set skills such as `API, PostgreSQL` or interests such as `Fintech, Developer Tools`, then revisit the dashboard.
+5. To test relevance, set skills such as `API, PostgreSQL` or interests such as `Fintech, Developer Tools`, then revisit the dashboard.\n6. Click **Compose email** for a founder, or visit `compose.html?founder=hasura-tanmai`. Edit the subject/body, save, switch founders and reopen the saved draft.\n7. Try **Copy email**, **Regenerate from facts**, and **Discard draft**; nothing is sent.
 
 No packages, backend, paid APIs or API keys are required for this frontend demo.
 
@@ -31,7 +31,7 @@ startup-outreach-ai/
 ├── discover.html        # Dashboard, filters, founder detail dialog
 ├── discover.css         # Dashboard styles
 ├── discover.js          # Client-side search/filter/sort/matching/bookmarks
-├── founders-data.js     # Eight source-linked Indian founder records
+├── founders-data.js     # Eight source-linked Indian founder records\n├── compose.html         # Founder-linked email editor\n├── compose.css          # Composer styling\n├── compose.js           # Fact-based generation and local draft storage
 └── README.md
 ```
 
@@ -59,13 +59,13 @@ No learning model or prediction is involved, and the points are **not** a probab
 
 Search and filters run instantly over the eight records. Saved founder IDs are kept in browser localStorage (`founderreach.saved.v1`); they are not synced across devices.
 
-## Limitations and safety
+## Step 4: email personalization\n\nSelecting a founder passes the record ID in the query string, for example `compose.html?founder=postman-abhinav`. The composer finds that ID in the curated sample and reads the Step 2 profile from `founderreach.profile.v1`. Its transparent deterministic template can include only the user's explicitly saved name, education, role, skills and interests and the founder/company name, role, descriptive summary, and source-backed focus tags. It only mentions a shared topic when a user-entered skill/interest overlaps a curated focus tag. It avoids claiming personal connections, employment openings, or unverified projects. User must review all output.\n\nEach founder has its own local draft under `founderreach.drafts.v1` with subject/body/timestamps. Saves/loads, copy, discard, and unsaved-changes prompts work in the browser. Storage is **local to this browser**, not shared across devices, and profile edits do not automatically overwrite a saved draft. `Regenerate from facts` explicitly overwrites the editor after confirmation if there are unsaved changes; saving is a separate action.\n\nNo founder email addresses are stored or inferred. This version does not email anyone. No external AI model or paid API is used.\n\n## Limitations and safety
 
 - This is **frontend-only**. No live data fetching, server-side matching, authentication or shared database yet.
 - The resume selector validates PDF/DOC/DOCX files up to 5 MB; it **does not parse, upload or store** the file.
 - Browser-local profile data is **not appropriate for sensitive data**; do not paste secrets.
 - Source links should be rechecked before outreach. No founder email addresses are included or guessed.
-- No real founder emails are sent; test-send capability is planned for later development.
+- No emails are sent, including test email; self-only test-send capability is planned for later development.
 - Respect source terms and avoid prohibited scraping.
 
 ## Planned end-to-end product
