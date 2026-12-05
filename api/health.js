@@ -1,1 +1,0 @@
-const {json}=require('./_lib/security.cjs');const {configured}=require('./_lib/auth.cjs');module.exports=async(req,res)=>req.method==='GET'?json(res,200,{ok:true,configured:configured(),emailConfigured:Boolean(process.env.RESEND_API_KEY&&process.env.TEST_EMAIL_FROM)}):json(res,405,{error:'Method not allowed'});
