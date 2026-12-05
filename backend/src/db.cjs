@@ -1,0 +1,1 @@
+'use strict';const {Pool}=require('pg');const url=process.env.DATABASE_URL;if(!url)throw Error('Missing DATABASE_URL');const pool=new Pool({connectionString:url,max:10,idleTimeoutMillis:30000,connectionTimeoutMillis:5000});module.exports=pool;
