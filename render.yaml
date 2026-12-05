@@ -3,7 +3,7 @@ services:
     name: founderreach-api
     runtime: node
     rootDir: backend
-    buildCommand: npm install --ignore-scripts && npm test
+    buildCommand: npm install --ignore-scripts && npm run build && npm test
     startCommand: npm run migrate && npm start
     healthCheckPath: /api/health
     envVars:
