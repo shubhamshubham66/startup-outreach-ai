@@ -1,0 +1,1 @@
+const fs=require('node:fs'),path=require('node:path');const out=path.resolve('dist');fs.mkdirSync(out,{recursive:true});const assets=fs.readdirSync('.').filter(f=>/\.(html|css|js)$/.test(f)&&fs.statSync(f).isFile());for(const f of assets)fs.copyFileSync(f,path.join(out,f));console.log('Static assets:',assets.join(', '));
