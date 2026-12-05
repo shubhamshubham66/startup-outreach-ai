@@ -1,87 +1,109 @@
 # FounderReach — Startup Outreach AI
 
-A static HTML/CSS/JavaScript prototype for the Proofr founding-engineer assignment, built step-by-step.
+Proofr founding-engineer assignment: Indian startup founder discovery, personalized outreach drafts, self-only test email and outreach tracking. Built with static HTML/CSS/JS, Supabase Auth/Postgres and Vercel Node.js API functions. **No founder emails are sent.**
 
-## Progress
+## What works
 
-- **Step 1:** Responsive landing page (`index.html`, `styles.css`)
-- **Step 2:** Manual profile onboarding, local validation and browser-local profile saving (`profile.html`, `profile.css`, `profile.js`)
-- **Step 3:** Working founder discovery UI, search, filters, sorting, explainable matching, bookmarks and sourced founder detail dialog (`discover.html`, `discover.css`, `discover.js`, `founders-data.js`)
-- **Step 4:** Founder-linked email composer, deterministic fact-based drafts, editable subject/body, browser-local draft saving, restoring, copying, and discarding (`compose.html`, `compose.css`, `compose.js`)
-- **Step 5:** Outreach tracking dashboard, draft statuses, filters, event history, and a mailto-based self-only test preparation flow (`tracker.html`, `tracker.css`, `tracker.js`, `tracker-store.js`)\n- **Next:** Actual test delivery through a secure backend, persistent database, browser testing and deployment
+1. **Landing page**: `index.html`
+2. **Profile**: `profile.html` — manual profile entry and client-side saved draft, optional resume file validation only (not uploaded or parsed)
+3. **Discovery**: `discover.html` — eight curated founder records (five Indian startups), live filtering and sorting, explainable keyword matching
+4. **Composer**: `compose.html` — founder-linked editable fact-based drafts and localStorage saving
+5. **Tracker**: `tracker.html` — draft statuses, search/filter, activity and external mail-app test preparation
+6. **Cloud account**: `auth.html` — Supabase email/password login, explicit upload/download of browser-local profile/drafts/statuses
+7. **Secure self-only test**: `api/test-email.js` — authenticated backend accepts a saved cloud draft, sends only to the **verified logged-in user's email** using Resend, rate-limited to **three attempts per rolling 24 hours per user**. Provider acceptance is not delivery proof.
 
-## Run locally
-
-1. Clone repository: `git clone https://github.com/shubhamshubham66/startup-outreach-ai.git`
-2. Open `index.html` in a browser or serve the folder using VS Code Live Server.
-3. Select **Get started**, fill in a profile, and click **Save my profile**.
-4. Select **Discover founders** from the profile page. Search founders/companies/topics, filter industry or Indian location, toggle saved only, sort results, open details and bookmark founders.
-5. To test relevance, set skills such as `API, PostgreSQL` or interests such as `Fintech, Developer Tools`, then revisit the dashboard.
-6. Click **Compose email** for a founder, or visit `compose.html?founder=hasura-tanmai`. Edit the subject/body, save, switch founders and reopen the saved draft.
-7. Try **Copy email**, **Regenerate from facts**, and **Discard draft**; nothing is sent.\n8. Open `tracker.html` from the navigation. Search/filter saved drafts, change statuses, and inspect activity.\n9. Click **Test to myself** on a saved draft. The only possible recipient is the valid email saved in your Step 2 profile. Review the preview and click **Open email app**. Your local email application must be configured; you must explicitly send there. FounderReach cannot confirm that a message was delivered.
-
-No packages, backend, paid APIs or API keys are required for this frontend demo.
+**Important:** Cloud features and real test-email sending require configuration; this repository is not proof that any email was sent or deployment completed.
 
 ## Architecture
 
 ```text
-startup-outreach-ai/
-├── index.html           # Landing page
-├── styles.css           # Shared landing design system
-├── profile.html         # Profile form
-├── profile.css          # Profile page CSS
-├── profile.js           # Form validation and browser-local storage
-├── discover.html        # Dashboard, filters, founder detail dialog
-├── discover.css         # Dashboard styles
-├── discover.js          # Client-side search/filter/sort/matching/bookmarks
-├── founders-data.js     # Eight source-linked Indian founder records
-├── compose.html         # Founder-linked email editor
-├── compose.css          # Composer styling
-├── compose.js           # Fact-based generation and local draft storage\n├── tracker.html         # Outreach tracker and test-email preview\n├── tracker.css          # Tracker layout and responsive styles\n├── tracker.js           # Filtering, statuses, activities and self-mailto\n├── tracker-store.js     # Shared browser-local tracking storage
-└── README.md
+Browser pages: index / profile / discover / compose / tracker / auth
+    │                 │
+    ├── localStorage (offline drafts, profiles, statuses, activity)
+    │
+    └── Supabase Auth (email/password via pinned CDN client)
+            │ access token
+            ▼
+       Vercel Node.js API
+          /api/public-config (public Supabase URL/anon key only)
+          /api/data          (verified user, scoped CRUD operations)
+          /api/test-email    (verified recipient, saved draft, quota)
+            │                │
+            ▼                ▼
+      Supabase Postgres     Resend (verified sender only)
+      server-side service   POST /emails: TO = user.email
+      role credentials      (never founder address)
 ```
 
-## Founder sourcing / provenance
+### Key files
+- `founders-data.js`, `discover.js`, `discover.css`: sample founder records and discovery UI
+- `profile.js`, `compose.js`, `tracker.js`, `tracker-store.js`: local-first frontend behavior
+- `cloud.js`, `cloud.css`, `cloud-test.js`: login, manual cloud synchronization, authenticated test-email action
+- `api/_lib/auth.cjs`, `api/_lib/security.cjs`: authentication and validation helpers
+- `api/data.js`, `api/test-email.js`, `api/public-config.js`, `api/health.js`: Vercel functions
+- `supabase/migrations/001_founderreach.sql`: DB schema, RLS, server-only quota procedure
+- `tests/security.test.cjs`: security/unit checks
+- `scripts/build.cjs`: static assets to dist
+- `vercel.json`, `package.json`, `.env.example`: deployment configuration
 
-The initial curated sample contains **8 founder records across 5 companies** (Razorpay, Postman, BrowserStack, Hasura, Meesho). Each record includes an external source page and company website. Representative references:
+## Run and test
 
-- Razorpay founders: https://www.ycombinator.com/companies/razorpay
-- Postman: https://www.postman.com/company/about-postman/
-- BrowserStack: https://www.browserstack.com/company
-- Hasura: https://hasura.io/events/ai-disrupt
-- Meesho: https://www.meesho.io/life and https://www.elevationcapital.com/portfolio/meesho
+Prerequisite: Node.js 20+.
 
-`location` means associated Indian company office/founding ecosystem, **not necessarily global headquarters**. Founder/role data is a sourced snapshot, not continuously refreshed. There are no verified founder emails. No claim is made that any company has current open roles.
+```bash
+git clone https://github.com/shubhamshubham66/startup-outreach-ai.git
+cd startup-outreach-ai
+npm install
+npm test
+npm run build
+```
 
-## Matching approach
+Open `index.html` directly for the browser-only demo, or use a local static web server. **Do not expect API requests to work under a plain static server**. To run the backend use `vercel dev` with local environment variables configured.
 
-The matching function reads optional skills, interests and preferred city from the **Step 2 localStorage profile** (`founderreach.profile.v1`). It applies deterministic keyword overlap to founder-company focus tags:
+## Configure Supabase and Resend
 
-- Matching user skill: +3 keyword points
-- Matching user interest: +4 keyword points
-- Location preference contains the record's associated Indian city: +2 keyword points
+1. Create a Supabase project. In **Supabase SQL Editor**, apply `supabase/migrations/001_founderreach.sql`. This creates `fr_profiles`, `fr_drafts`, `fr_statuses`, `fr_events`, `fr_self_tests`, enables RLS/revokes direct browser table privileges, and adds an atomic 3-per-24-hour quota function executable only by `service_role`.
+2. In Supabase Auth settings, enable email/password and email verification; set allowed site/redirect URLs to your intended Vercel domain. Test with a confirmed account.
+3. In Resend, verify your own sending domain and configure a permitted sender address. Use an email address you own. Do not use founders' addresses.
+4. Set **Vercel Project → Settings → Environment Variables**:
+   - `SUPABASE_URL` — Supabase project URL
+   - `SUPABASE_ANON_KEY` — public Supabase anon key
+   - `SUPABASE_SERVICE_ROLE_KEY` — **secret, server-only**
+   - `RESEND_API_KEY` — **secret, server-only**
+   - `TEST_EMAIL_FROM` — verified sender, e.g. `FounderReach <test@your-domain.tld>`
+5. Import the GitHub repository into Vercel, select the repository root, install dependencies with `npm install`, and use `npm run build` (output `dist`). Vercel detects functions in `api/`. Deploy, then check `/api/health` and test login/sync.
+6. Start from `profile.html`; create a profile and drafts. Navigate to `auth.html`, sign up and verify your account, sign in, click **Upload local profile & drafts**, open `tracker.html` and use **Send self-only test (cloud)**. Inspect your own inbox for delivery. No background sends happen.
 
-No learning model or prediction is involved, and the points are **not** a probability or hiring likelihood. The UI explains the matching terms. With no profile, relevance sorting falls back to alphabetical results.
+Never paste credentials into chat, never commit `.env` files, and never put `SUPABASE_SERVICE_ROLE_KEY` or `RESEND_API_KEY` in browser JavaScript.
 
-Search and filters run instantly over the eight records. Saved founder IDs are kept in browser localStorage (`founderreach.saved.v1`); they are not synced across devices.
+## Data sourcing and matching
 
-## Step 4: email personalization
+The curated snapshot contains eight founder records from Razorpay, Postman, BrowserStack, Hasura and Meesho. Each record links to an external source page; verify current roles and company data before real-world outreach. Indian location denotes an associated Indian ecosystem/office, not necessarily global headquarters. No founder email address is collected or guessed. No hiring openings are claimed.
 
-Selecting a founder passes the record ID in the query string, for example `compose.html?founder=postman-abhinav`. The composer finds that ID in the curated sample and reads the Step 2 profile from `founderreach.profile.v1`. Its transparent deterministic template can include only the user's explicitly saved name, education, role, skills and interests and the founder/company name, role, descriptive summary, and source-backed focus tags. It only mentions a shared topic when a user-entered skill/interest overlaps a curated focus tag. It avoids claiming personal connections, employment openings, or unverified projects. User must review all output.
+Deterministic keyword matching: declared skill overlap +3, interest overlap +4, preferred Indian-city overlap +2. These scores are not probabilities, and no LLM is used. Email text is template-generated only from user-entered facts and sample founder descriptions; verify before use.
 
-Each founder has its own local draft under `founderreach.drafts.v1` with subject/body/timestamps. Saves/loads, copy, discard, and unsaved-changes prompts work in the browser. Storage is **local to this browser**, not shared across devices, and profile edits do not automatically overwrite a saved draft. `Regenerate from facts` explicitly overwrites the editor after confirmation if there are unsaved changes; saving is a separate action.
+## Cloud sync and security model
 
-No founder email addresses are stored or inferred. This version does not email anyone. No external AI model or paid API is used.
+LocalStorage remains the offline default; `auth.html` explicitly uploads or downloads data. Cloud sync is **not background automatic** and **is not conflict-free**: uploading overwrites matching cloud drafts; downloading replaces matching local drafts. The browser does not receive privileged Supabase keys.
 
-## Step 5: tracking and self-only test preparation\n\nTracker reads saved drafts from `founderreach.drafts.v1`. Founder status values under `founderreach.statuses.v1` are `draft`, `test-prepared`, `test-sent` (**self-reported only**), and `archived`. Status changes are user actions; they do **not** confirm actual email delivery, founder contact or replies. Events from new draft saves/deletes, test preparations and manual status changes appear in `founderreach.activity.v1` (limited to the latest 200 events). Existing older draft saves are not retroactively fabricated as activity. Clearing the history does not delete drafts or statuses. Status tracking and events are browser-local.\n\nFor the test email, a saved profile email address is **required**, and the destination is a locked read-only field; the code constructs a `mailto:` link containing only the profile email as recipient. Opening the email app is only a **handoff**, not a send. The user must review and send from their external mail app and may then manually mark `test-sent`; this marking is **self-reported**, not verified. For browser compatibility, a long subject/body that generates a mailto URL over 1800 characters is rejected with an explanation. No provider credentials, API keys, or founder contact addresses are used.\n\n## Limitations and safety
+Each API request authenticates a Supabase Auth bearer token using `getUser(token)` before data access. Service-role database operations use the verified user ID as the row scope. RLS is enabled on all application tables with direct `anon`/`authenticated` table grants revoked. The test endpoint does **not** accept recipient, email subject, or body from the request; it reads the chosen saved draft from the verified user's database rows and sends only to their confirmed Auth email. The SQL function serializes per-user quota reservation. Failed provider attempts consume quota to deter abuse. Server does not expose provider secrets.
 
-- This is **frontend-only**. No live data fetching, server-side matching, authentication or shared database yet.
-- The resume selector validates PDF/DOC/DOCX files up to 5 MB; it **does not parse, upload or store** the file.
-- Browser-local profile data is **not appropriate for sensitive data**; do not paste secrets.
-- Source links should be rechecked before outreach. No founder email addresses are included or guessed.
-- The website itself sends no emails. Its self-only `mailto:` test action opens the user's email app; success or delivery cannot be confirmed from the browser. Automated test sending would require a secure backend and configured email provider.
-- Respect source terms and avoid prohibited scraping.
+Email status distinctions:
+- `test-prepared`: external mail-app handoff requested (not sent).
+- `test-sent`: historical UI label for a **self-report** or, if using the cloud API, provider **acceptance**; it does not imply delivery.
+- No founder contacts or replies are tracked or claimed.
 
-## Planned end-to-end product
+## Limitations and trade-offs
 
-Profile/CV → extracted verified facts → India startup/founder data → explainable ranking → fact-grounded editable draft → **test email to self only** → outreach tracker → deploy and document methodology.
+- Cloud functionality depends on configured Supabase/Resend services and a deployed Vercel API; without them only local HTML/JS features function.
+- No CV parsing, live startup ingestion, dynamic founder emails, AI model generation, or automatic email verification.
+- The user must explicitly opt in to upload local data to Supabase. Data migrations run manually.
+- Supabase Auth frontend library is pinned to `2.49.4` from an external CDN; production could bundle it locally with a modern build pipeline.
+- Activity history is mostly browser-local; server events are recorded separately. An authenticated UI view of server events is not yet built.
+- The test endpoint responds with provider acceptance, **not proof of delivery**.
+- Resend free-tier and verified sender restrictions apply; do not assume an unverified sender can email.
+- Real browser integration testing and actual provider delivery tests require external services and configuration.
+
+## Submission
+
+Hosted URL (after successful deployment), GitHub URL, and a separate public Methodology Google Doc explaining sourcing, email finding/verification cost per 1,000 founders, matching, engineering choices, costs and limitations.
