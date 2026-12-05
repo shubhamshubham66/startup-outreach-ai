@@ -1,0 +1,1 @@
+const {json}=require('./_lib/security.cjs');module.exports=async(req,res)=>{if(req.method!=='GET')return json(res,405,{error:'Method not allowed'});if(!process.env.SUPABASE_URL||!process.env.SUPABASE_ANON_KEY)return json(res,503,{error:'Supabase is not configured'});return json(res,200,{url:process.env.SUPABASE_URL,anonKey:process.env.SUPABASE_ANON_KEY})};
