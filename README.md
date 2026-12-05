@@ -1,51 +1,73 @@
 # FounderReach — Startup Outreach AI
 
-A cold-email outreach project for the Proofr founding full-stack internship assignment. This repository is being built **step by step**.
+A static HTML/CSS/JavaScript prototype for the Proofr founding-engineer assignment, built step-by-step.
 
-## Current stage: Step 2 — Profile onboarding
+## Progress
 
-Current version includes a responsive landing page and profile form with client-side validation and localStorage saving. Resume file type and size are validated but the file is not parsed, uploaded, or stored. Founder cards are illustrative. Database, matching, authentication, and email sending are not implemented yet.
+- **Step 1:** Responsive landing page (`index.html`, `styles.css`)
+- **Step 2:** Manual profile onboarding, local validation and browser-local profile saving (`profile.html`, `profile.css`, `profile.js`)
+- **Step 3:** Working founder discovery UI, search, filters, sorting, explainable matching, bookmarks and sourced founder detail dialog (`discover.html`, `discover.css`, `discover.js`, `founders-data.js`)
+- **Next:** Email drafting/test send, outreach tracking, persistent database and deployment
 
 ## Run locally
 
-1. Clone this repository or download the files.
-2. Open `index.html` in your browser. No installation required.
-3. Click **Get started** to open `profile.html`, fill the form and save your profile in your browser.\n4. Keep `index.html`, `styles.css`, `profile.html`, `profile.css`, and `profile.js` in the same directory.
+1. Clone repository: `git clone https://github.com/shubhamshubham66/startup-outreach-ai.git`
+2. Open `index.html` in a browser or serve the folder using VS Code Live Server.
+3. Select **Get started**, fill in a profile, and click **Save my profile**.
+4. Select **Discover founders** from the profile page. Search founders/companies/topics, filter industry or Indian location, toggle saved only, sort results, open details and bookmark founders.
+5. To test relevance, set skills such as `API, PostgreSQL` or interests such as `Fintech, Developer Tools`, then revisit the dashboard.
 
-## Proposed folder architecture
+No packages, backend, paid APIs or API keys are required for this frontend demo.
+
+## Architecture
 
 ```text
 startup-outreach-ai/
-├── index.html              # Step 1: static landing page
-├── styles.css              # Step 1: responsive styles\n├── profile.html            # Step 2: profile form\n├── profile.css             # Step 2: profile styling\n├── profile.js              # Step 2: validation and localStorage
-├── README.md
-└── (planned Next.js application)
-    ├── src/app/             # Pages: onboarding, discover, founder detail, compose, tracker
-    ├── src/components/      # Shared UI
-    ├── src/lib/             # Matching, parsing, email rules, database clients
-    ├── src/app/api/         # Backend endpoints
-    ├── data/                # Sourced startup sample & provenance
-    └── supabase/            # Database schema / migrations
+├── index.html           # Landing page
+├── styles.css           # Shared landing design system
+├── profile.html         # Profile form
+├── profile.css          # Profile page CSS
+├── profile.js           # Form validation and browser-local storage
+├── discover.html        # Dashboard, filters, founder detail dialog
+├── discover.css         # Dashboard styles
+├── discover.js          # Client-side search/filter/sort/matching/bookmarks
+├── founders-data.js     # Eight source-linked Indian founder records
+└── README.md
 ```
 
-## Planned end-to-end workflow
+## Founder sourcing / provenance
 
-User profile or CV -> fact extraction -> curated Indian startup / founder database -> explainable rank -> fact-grounded email draft -> manual edit -> **test send to self only** -> outreach status tracking.
+The initial curated sample contains **8 founder records across 5 companies** (Razorpay, Postman, BrowserStack, Hasura, Meesho). Each record includes an external source page and company website. Representative references:
 
-## Build sequence
+- Razorpay founders: https://www.ycombinator.com/companies/razorpay
+- Postman: https://www.postman.com/company/about-postman/
+- BrowserStack: https://www.browserstack.com/company
+- Hasura: https://hasura.io/events/ai-disrupt
+- Meesho: https://www.meesho.io/life and https://www.elevationcapital.com/portfolio/meesho
 
-1. Responsive landing page (done)
-2. Onboarding / CV form (manual profile entry done; resume parsing pending)
-3. Founder search and list
-4. Founder detail and matching reasons
-5. Email composer with explicit user review
-6. Tracking dashboard
-7. Backend, database and integration / deploy
+`location` means associated Indian company office/founding ecosystem, **not necessarily global headquarters**. Founder/role data is a sourced snapshot, not continuously refreshed. There are no verified founder emails. No claim is made that any company has current open roles.
 
-## Safety and assignment constraints
+## Matching approach
 
-- Do not contact real founders as part of the assignment.
-- Use only permitted data sources and respect websites' terms.
-- Do not invent founder details, addresses or shared interests.
-- Do not commit secrets or API keys.
-- Maintain clear provenance for any real startup sample data.
+The matching function reads optional skills, interests and preferred city from the **Step 2 localStorage profile** (`founderreach.profile.v1`). It applies deterministic keyword overlap to founder-company focus tags:
+
+- Matching user skill: +3 keyword points
+- Matching user interest: +4 keyword points
+- Location preference contains the record's associated Indian city: +2 keyword points
+
+No learning model or prediction is involved, and the points are **not** a probability or hiring likelihood. The UI explains the matching terms. With no profile, relevance sorting falls back to alphabetical results.
+
+Search and filters run instantly over the eight records. Saved founder IDs are kept in browser localStorage (`founderreach.saved.v1`); they are not synced across devices.
+
+## Limitations and safety
+
+- This is **frontend-only**. No live data fetching, server-side matching, authentication or shared database yet.
+- The resume selector validates PDF/DOC/DOCX files up to 5 MB; it **does not parse, upload or store** the file.
+- Browser-local profile data is **not appropriate for sensitive data**; do not paste secrets.
+- Source links should be rechecked before outreach. No founder email addresses are included or guessed.
+- No real founder emails are sent; test-send capability is planned for later development.
+- Respect source terms and avoid prohibited scraping.
+
+## Planned end-to-end product
+
+Profile/CV → extracted verified facts → India startup/founder data → explainable ranking → fact-grounded editable draft → **test email to self only** → outreach tracker → deploy and document methodology.
