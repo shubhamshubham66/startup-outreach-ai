@@ -1,109 +1,130 @@
 # FounderReach — Startup Outreach AI
 
-Proofr founding-engineer assignment: Indian startup founder discovery, personalized outreach drafts, self-only test email and outreach tracking. Built with static HTML/CSS/JS, Supabase Auth/Postgres and Vercel Node.js API functions. **No founder emails are sent.**
-
-## What works
-
-1. **Landing page**: `index.html`
-2. **Profile**: `profile.html` — manual profile entry and client-side saved draft, optional resume file validation only (not uploaded or parsed)
-3. **Discovery**: `discover.html` — eight curated founder records (five Indian startups), live filtering and sorting, explainable keyword matching
-4. **Composer**: `compose.html` — founder-linked editable fact-based drafts and localStorage saving
-5. **Tracker**: `tracker.html` — draft statuses, search/filter, activity and external mail-app test preparation
-6. **Cloud account**: `auth.html` — Supabase email/password login, explicit upload/download of browser-local profile/drafts/statuses
-7. **Secure self-only test**: `api/test-email.js` — authenticated backend accepts a saved cloud draft, sends only to the **verified logged-in user's email** using Resend, rate-limited to **three attempts per rolling 24 hours per user**. Provider acceptance is not delivery proof.
-
-**Important:** Cloud features and real test-email sending require configuration; this repository is not proof that any email was sent or deployment completed.
+Full-stack Proofr internship assignment. **Frontend: HTML/CSS/JavaScript on Vercel. Backend: Express/Node.js on Render. Database: PostgreSQL.** Test email service: Resend. No email is ever addressed to founders in this assignment.
 
 ## Architecture
 
 ```text
-Browser pages: index / profile / discover / compose / tracker / auth
-    │                 │
-    ├── localStorage (offline drafts, profiles, statuses, activity)
-    │
-    └── Supabase Auth (email/password via pinned CDN client)
-            │ access token
-            ▼
-       Vercel Node.js API
-          /api/public-config (public Supabase URL/anon key only)
-          /api/data          (verified user, scoped CRUD operations)
-          /api/test-email    (verified recipient, saved draft, quota)
-            │                │
-            ▼                ▼
-      Supabase Postgres     Resend (verified sender only)
-      server-side service   POST /emails: TO = user.email
-      role credentials      (never founder address)
+Vercel static website (index/profile/discover/compose/tracker/auth)
+  ├─ Browser localStorage (offline drafts, profile, history)
+  ├─ Browser sessionStorage (short-lived login token, per-tab)
+  └─ HTTPS -> Render Express API (/api/...)
+                ├─ PostgreSQL via DATABASE_URL
+                └─ Resend (verified self-only test recipient)
 ```
 
-### Key files
-- `founders-data.js`, `discover.js`, `discover.css`: sample founder records and discovery UI
-- `profile.js`, `compose.js`, `tracker.js`, `tracker-store.js`: local-first frontend behavior
-- `cloud.js`, `cloud.css`, `cloud-test.js`: login, manual cloud synchronization, authenticated test-email action
-- `api/_lib/auth.cjs`, `api/_lib/security.cjs`: authentication and validation helpers
-- `api/data.js`, `api/test-email.js`, `api/public-config.js`, `api/health.js`: Vercel functions
-- `supabase/migrations/001_founderreach.sql`: DB schema, RLS, server-only quota procedure
-- `tests/security.test.cjs`: security/unit checks
-- `scripts/build.cjs`: static assets to dist
-- `vercel.json`, `package.json`, `.env.example`: deployment configuration
+## Available features
 
-## Run and test
+- Landing page, profile form with manual skills/education (CV file validates but does not parse/upload)
+- Eight curated founder records across five Indian companies; source links, search/filter/sort, simple explainable keyword scoring
+- Profile-based draft templating, editable subject/body, per-founder local drafts
+- Outreach tracker, local statuses/activity, manual mailto preparation (external client)
+- Render backend: email/password signup, 6-digit verification email, login, JWT authentication, PostgreSQL cloud profile/draft/status CRUD, safe test email to **verified signed-in user's own email**, max 3 test attempts per rolling 24h
+- Cloud sync is **manual**: upload browser data to server or download into browser; not automatic or conflict-free
+- Provider acceptance does **not** prove delivery
 
-Prerequisite: Node.js 20+.
+## Repository
+
+```text
+index.html, styles.css          Landing page
+profile.html/.css/.js           Manual user profile
+discover.html/.css/.js          Founder discovery
+founders-data.js                Curated source-linked founder sample
+compose.html/.css/.js           Email composer
+tracker.html/.css/.js           Outreach tracker
+tracker-store.js                Local tracking storage
+auth.html, cloud.css/js         Login/verification and manual cloud sync
+cloud-test.js                   Authenticated self-only test action
+scripts/build.cjs               Static build, writes public API origin to dist/app-config.js
+vercel.json                     Vercel static deployment
+render.yaml                     Render Express + PostgreSQL blueprint
+backend/
+  src/server.cjs                Express REST API
+  src/db.cjs                    PostgreSQL pool
+  src/security.cjs              Validation and JWT/OTP helpers
+  src/migrate.cjs               Idempotent SQL migration runner
+  migrations/001_schema.sql     Users, verification codes, profiles, drafts, statuses, events, test attempts
+  tests/security.test.cjs       Security tests
+  package.json                  Express, pg, bcryptjs, jsonwebtoken
+tests/security.test.cjs         Frontend/config checks
+.github/workflows/check.yml     GitHub CI: frontend and backend checks
+```
+
+## 1. PostgreSQL + Render deployment
+
+Render supports PostgreSQL and Node/Express web services. Import the repository into Render as a **Blueprint** using `render.yaml`, review the proposed resources, and create the backend and PostgreSQL database in the same region.
+
+- Render service root directory: `backend`
+- Build command: `npm install --ignore-scripts && npm test`
+- Start command: `npm run migrate && npm start` (applies idempotent schema on start)
+- Health check: `/api/health`
+- The blueprint wires PostgreSQL **internal** connection string into `DATABASE_URL` automatically. For an externally hosted PostgreSQL server, instead provide a secure full `DATABASE_URL` in Render.
+- Set the following **private Render environment variables** in the dashboard:
+
+```env
+FRONTEND_ORIGIN=https://your-frontend.vercel.app
+JWT_SECRET=<generated long random secret, 32+ characters; blueprint generates one>
+RESEND_API_KEY=<private API key, never share or commit>
+TEST_EMAIL_FROM=FounderReach <test@your-verified-domain.example>
+```
+
+Verify a sender domain with Resend before expecting email verification or test sends. Registration requires the email service to be configured.
+
+The Render PostgreSQL database plan may be paid. Review pricing before confirming creation. The sample database content is currently a curated JS dataset, not a populated PostgreSQL founders table.
+
+## 2. Vercel frontend deployment
+
+Import `shubhamshubham66/startup-outreach-ai` into Vercel as a static project:
+
+- Framework preset: **Other**
+- Root directory: repository root
+- Build command: `npm run build`
+- Output directory: `dist`
+- Set **public build-time** variable: `API_BASE_URL=https://your-render-service.onrender.com` (no trailing slash)
+
+`scripts/build.cjs` embeds **only** the public Render API origin into `dist/app-config.js` so `auth.html` and `tracker.html` can communicate with Render. Never put JWT secrets, PostgreSQL connection strings, passwords, or Resend keys in Vercel's public build variables.
+
+After the frontend URL is known, update Render `FRONTEND_ORIGIN` to the exact HTTPS Vercel origin. Redeploy as needed. Render CORS accepts only that origin. Changing either deployment domain requires updating the matching setting.
+
+## 3. Local development
+
+Use Node.js 20+.
 
 ```bash
 git clone https://github.com/shubhamshubham66/startup-outreach-ai.git
 cd startup-outreach-ai
-npm install
 npm test
 npm run build
+
+cd backend
+npm install
+npm test
+# Configure DATABASE_URL, FRONTEND_ORIGIN, JWT_SECRET and Resend values in your LOCAL environment (not Git)
+npm run migrate
+npm start
 ```
 
-Open `index.html` directly for the browser-only demo, or use a local static web server. **Do not expect API requests to work under a plain static server**. To run the backend use `vercel dev` with local environment variables configured.
+Serve `dist/` using a static HTTP server. For local frontend/backend HTTPS/CORS testing, configure the relevant origin; production config expects an HTTPS Vercel origin.
 
-## Configure Supabase and Resend
+## 4. End-to-end verification checklist
 
-1. Create a Supabase project. In **Supabase SQL Editor**, apply `supabase/migrations/001_founderreach.sql`. This creates `fr_profiles`, `fr_drafts`, `fr_statuses`, `fr_events`, `fr_self_tests`, enables RLS/revokes direct browser table privileges, and adds an atomic 3-per-24-hour quota function executable only by `service_role`.
-2. In Supabase Auth settings, enable email/password and email verification; set allowed site/redirect URLs to your intended Vercel domain. Test with a confirmed account.
-3. In Resend, verify your own sending domain and configure a permitted sender address. Use an email address you own. Do not use founders' addresses.
-4. Set **Vercel Project → Settings → Environment Variables**:
-   - `SUPABASE_URL` — Supabase project URL
-   - `SUPABASE_ANON_KEY` — public Supabase anon key
-   - `SUPABASE_SERVICE_ROLE_KEY` — **secret, server-only**
-   - `RESEND_API_KEY` — **secret, server-only**
-   - `TEST_EMAIL_FROM` — verified sender, e.g. `FounderReach <test@your-domain.tld>`
-5. Import the GitHub repository into Vercel, select the repository root, install dependencies with `npm install`, and use `npm run build` (output `dist`). Vercel detects functions in `api/`. Deploy, then check `/api/health` and test login/sync.
-6. Start from `profile.html`; create a profile and drafts. Navigate to `auth.html`, sign up and verify your account, sign in, click **Upload local profile & drafts**, open `tracker.html` and use **Send self-only test (cloud)**. Inspect your own inbox for delivery. No background sends happen.
+1. Confirm Render `GET /api/health` returns `ok:true` with PostgreSQL connected.
+2. Open Vercel `auth.html`, create account, verify 6-digit code arriving in **your own inbox**, then sign in.
+3. Save an example profile and founder email draft locally. Select **Upload local profile & drafts**.
+4. Select **Download cloud data** in the same browser and verify draft restored.
+5. Open `tracker.html` and select **Send self-only test (cloud)**. The server derives the **only recipient** from the verified login email; it ignores sender-supplied recipient, subject and body, loading draft content from PostgreSQL.
+6. Confirm provider acceptance, then check inbox manually. Do not interpret provider acceptance as confirmed delivery.
 
-Never paste credentials into chat, never commit `.env` files, and never put `SUPABASE_SERVICE_ROLE_KEY` or `RESEND_API_KEY` in browser JavaScript.
+## Security and limitations
 
-## Data sourcing and matching
+- Password hashes use bcrypt. Auth JWT lifetime is 2 hours and stored in `sessionStorage` (not cross-tab); suitable for a demo but production authentication needs hardened session lifecycle, stronger abuse prevention and monitoring.
+- Verification uses a 6-digit code with 10-minute expiry and 5 verification attempts. The included in-memory IP rate limiting is per Render process and is **not distributed**.
+- PostgreSQL queries are parameterized, row access always scoped to authenticated user ID; test quota uses per-user PostgreSQL advisory transaction lock.
+- Do not deploy publicly without reviewing CORS, secret rotation, email-provider restrictions, HTTPS and abuse monitoring.
+- Actual delivery depends on verified sender domain, configured Resend service and availability.
+- No real founder emails are discovered, verified or sent to. Founder matching is deterministic; not an AI model.
+- Render/Vercel deployment and live email test require your account permissions and configuration. A successful GitHub code push does not imply deployment.
 
-The curated snapshot contains eight founder records from Razorpay, Postman, BrowserStack, Hasura and Meesho. Each record links to an external source page; verify current roles and company data before real-world outreach. Indian location denotes an associated Indian ecosystem/office, not necessarily global headquarters. No founder email address is collected or guessed. No hiring openings are claimed.
+## Project methodology
 
-Deterministic keyword matching: declared skill overlap +3, interest overlap +4, preferred Indian-city overlap +2. These scores are not probabilities, and no LLM is used. Email text is template-generated only from user-entered facts and sample founder descriptions; verify before use.
-
-## Cloud sync and security model
-
-LocalStorage remains the offline default; `auth.html` explicitly uploads or downloads data. Cloud sync is **not background automatic** and **is not conflict-free**: uploading overwrites matching cloud drafts; downloading replaces matching local drafts. The browser does not receive privileged Supabase keys.
-
-Each API request authenticates a Supabase Auth bearer token using `getUser(token)` before data access. Service-role database operations use the verified user ID as the row scope. RLS is enabled on all application tables with direct `anon`/`authenticated` table grants revoked. The test endpoint does **not** accept recipient, email subject, or body from the request; it reads the chosen saved draft from the verified user's database rows and sends only to their confirmed Auth email. The SQL function serializes per-user quota reservation. Failed provider attempts consume quota to deter abuse. Server does not expose provider secrets.
-
-Email status distinctions:
-- `test-prepared`: external mail-app handoff requested (not sent).
-- `test-sent`: historical UI label for a **self-report** or, if using the cloud API, provider **acceptance**; it does not imply delivery.
-- No founder contacts or replies are tracked or claimed.
-
-## Limitations and trade-offs
-
-- Cloud functionality depends on configured Supabase/Resend services and a deployed Vercel API; without them only local HTML/JS features function.
-- No CV parsing, live startup ingestion, dynamic founder emails, AI model generation, or automatic email verification.
-- The user must explicitly opt in to upload local data to Supabase. Data migrations run manually.
-- Supabase Auth frontend library is pinned to `2.49.4` from an external CDN; production could bundle it locally with a modern build pipeline.
-- Activity history is mostly browser-local; server events are recorded separately. An authenticated UI view of server events is not yet built.
-- The test endpoint responds with provider acceptance, **not proof of delivery**.
-- Resend free-tier and verified sender restrictions apply; do not assume an unverified sender can email.
-- Real browser integration testing and actual provider delivery tests require external services and configuration.
-
-## Submission
-
-Hosted URL (after successful deployment), GitHub URL, and a separate public Methodology Google Doc explaining sourcing, email finding/verification cost per 1,000 founders, matching, engineering choices, costs and limitations.
+Separate submission document should explain source discovery, founder-email finding/verification method and cost for 1,000 founders, scoring, architecture, operating costs, limitations and next steps.
