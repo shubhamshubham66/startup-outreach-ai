@@ -22,7 +22,7 @@ The entrypoint `index.html` is now the **REACH** unified single-page workspace, 
 - Overview hero redesigned for more descriptive, real-world product copy and clear actions.
 - Added About and Reviews pages, both linked from sidebar and footer.
 - Reviews include clearly labeled fictional feedback plus user-submitted **browser-local-only** reviews. Local submissions are not published as actual testimonials.
-- Black, responsive footer: developer GitHub, developer contact email, source repository and "Made by" credit. Mobile remains "available on request" until the correct public number is provided; never guess a phone number.
+- Black, responsive footer: developer GitHub, developer contact email, source repository and "Made by" credit. The public footer includes the user-provided mobile number (+91 8174871687) via a clickable tel: link and credits Shubham Singh.
 - UI buttons use the existing hash-based navigation and local demo data; PostgreSQL cloud sync is still separate.
 
 ## Architecture
