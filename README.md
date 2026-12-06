@@ -16,6 +16,15 @@ The entrypoint `index.html` is now the **REACH** unified single-page workspace, 
 
 **Run locally:** `npm test && npm run build`, then open the generated `dist/index.html` in a browser or serve `dist/` from a local static server. To reset the demo to its original 28/24/12/35 data, clear the `reach.workspace.demo.v1` localStorage key in browser Developer Tools.
 
+### Latest site polish
+
+- Sidebar REACH image reduced to a compact, better-proportioned wordmark.
+- Overview hero redesigned for more descriptive, real-world product copy and clear actions.
+- Added About and Reviews pages, both linked from sidebar and footer.
+- Reviews include clearly labeled fictional feedback plus user-submitted **browser-local-only** reviews. Local submissions are not published as actual testimonials.
+- Black, responsive footer: developer GitHub, developer contact email, source repository and "Made by" credit. Mobile remains "available on request" until the correct public number is provided; never guess a phone number.
+- UI buttons use the existing hash-based navigation and local demo data; PostgreSQL cloud sync is still separate.
+
 ## Architecture
 
 ```text
