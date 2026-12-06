@@ -4,8 +4,17 @@ const {founders}=seed,$=id=>document.getElementById(id);
 const STORAGE='reach.workspace.demo.v1',profileKey='founderreach.profile.v1',draftKey='founderreach.drafts.v1',bookmarkKey='founderreach.saved.v1';
 const safeParse=(s,f)=>{try{const x=JSON.parse(s);return x===null?f:x}catch{return f}};
 const stored=safeParse(localStorage.getItem(STORAGE),null);
+const sampleReviews=[
+{name:'Anika S.',rating:5,text:'The founder directory is easy to scan, and I like seeing the company focus before writing an introduction.'},
+{name:'Rahul M.',rating:4,text:'Draft editing and status tracking feel straightforward. A shortlist view makes it easier to come back later.'},
+{name:'Priya K.',rating:5,text:'Clean layout, helpful filters, and no unnecessary steps between discovering a founder and writing a draft.'},
+{name:'Dev A.',rating:4,text:'I would love a more detailed company research section, but the current email workflow is simple to understand.'},
+{name:'Meera T.',rating:5,text:'Having my profile context beside the editor helps me make the email sound personal instead of generic.'},
+{name:'Karan P.',rating:4,text:'The outreach tracker gives a quick overview. More import options would make this stronger.'}
+].map((r,i)=>({...r,id:'sample-'+i,demo:true}));
 const validState=stored&&stored.version===1&&stored.profile&&stored.drafts&&Array.isArray(stored.bookmarks)&&Array.isArray(stored.activities);
 let state=validState?stored:{version:1,profile:{...seed.profile},drafts:structuredClone(seed.drafts),bookmarks:[...seed.bookmarks],activities:[...seed.activities]};
+if(!Array.isArray(state.reviews))state.reviews=[...sampleReviews];
 let activeId=founders[0].id,onlySaved=false,dirty=false,isInitializing=true;
 const founderById=id=>founders.find(x=>x.id===id);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
@@ -15,8 +24,8 @@ function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(state));retur
 function log(description){state.activities.unshift({id:crypto.randomUUID?.()||String(Date.now()),description,at:new Date().toISOString(),demo:false});state.activities=state.activities.slice(0,150);persist()}
 function matches(f){const p=profile(),tokens=[...String(p.skills||'').split(','),...String(p.interests||'').split(',')].map(x=>x.trim().toLowerCase()).filter(Boolean);return f.topics.filter(topic=>tokens.some(t=>t===topic.toLowerCase()||t.includes(topic.toLowerCase())||topic.toLowerCase().includes(t)))}
 function score(f){return matches(f).length*3+(profile().location===f.city?2:0)}
-function tab(){const route=location.hash.slice(1).split('?')[0];return ['overview','profile','founders','composer','tracker'].includes(route)?route:'overview'}
-function navigate(){const route=tab();if(dirty&&route!=='composer'&&!confirm('Discard your unsaved email edits?')){location.hash='#composer';return}dirty=false;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+route));document.querySelectorAll('.nav-link').forEach(a=>{const on=a.dataset.route===route;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('page-crumb').textContent={overview:'Overview',profile:'My Profile',founders:'Find Founders',composer:'Email Composer',tracker:'Outreach Tracker'}[route];if(route==='overview')renderOverview();if(route==='profile')renderProfile();if(route==='founders')renderFounders();if(route==='composer')renderComposer();if(route==='tracker')renderTracker()}
+function tab(){const route=location.hash.slice(1).split('?')[0];return ['overview','profile','founders','composer','tracker','about','reviews'].includes(route)?route:'overview'}
+function navigate(){const route=tab();if(dirty&&route!=='composer'&&!confirm('Discard your unsaved email edits?')){location.hash='#composer';return}dirty=false;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+route));document.querySelectorAll('.nav-link').forEach(a=>{const on=a.dataset.route===route;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('page-crumb').textContent={overview:'Overview',profile:'My Profile',founders:'Find Founders',composer:'Email Composer',tracker:'Outreach Tracker',about:'About REACH',reviews:'Reviews & Feedback'}[route];if(route==='overview')renderOverview();if(route==='profile')renderProfile();if(route==='founders')renderFounders();if(route==='composer')renderComposer();if(route==='tracker')renderTracker();if(route==='reviews')renderReviews();}
 window.addEventListener('hashchange',navigate);
 function renderOverview(){const d=Object.values(state.drafts);$('greeting-name').textContent=profile().fullName?.split(' ')[0]||'there';$('overview-bookmarks').textContent=String(state.bookmarks.length);$('overview-drafts').textContent=String(d.length);$('overview-ready').textContent=String(d.filter(x=>x.status==='ready').length);$('draft-counter').textContent=String(d.length);$('recent-list').innerHTML=founders.slice(0,5).map(f=>'<div class="recent-row"><div class="person"><span class="avatar">'+initials(f.name)+'</span><span><strong>'+escape(f.name)+'</strong><small>'+escape(f.company)+' · '+escape(f.industry)+'</small></span></div><button type="button" class="btn small" data-compose="'+f.id+'">Write draft</button></div>').join('');bindComposeLinks($('recent-list'))}
 function fillProfile(){for(const [key,value] of Object.entries(state.profile)){const el=$('p-'+key);if(el)el.value=value}}
@@ -42,5 +51,17 @@ $('draft-rows').querySelectorAll('[data-status]').forEach(btn=>btn.addEventListe
 $('tracker-filter').addEventListener('change',renderTracker);
 // Imported legacy local drafts remain available when user originally completed Step 4.
 const legacy=safeParse(localStorage.getItem(draftKey),{});if(!validState&&legacy&&typeof legacy==='object'){for(const [id,d] of Object.entries(legacy)){if(founderById(id)&&d&&typeof d.body==='string'&&typeof d.subject==='string'&&!state.drafts[id])state.drafts[id]={...d,status:'draft'}}}
+
+function renderReviews(){
+const reviews=state.reviews.filter(r=>r&&typeof r.text==='string'&&Number.isInteger(Number(r.rating))&&Number(r.rating)>=1&&Number(r.rating)<=5);
+$('review-count').textContent=reviews.length+' reviews (demo and local)';
+$('review-list').innerHTML=reviews.map(r=>'<article class="review-card"><div class="review-meta"><div class="stars" aria-label="'+r.rating+' out of 5 stars">'+('★'.repeat(r.rating))+'<span style="color:#d4dce6">'+('☆'.repeat(5-r.rating))+'</span></div>'+(r.demo?'<span class="review-demo">Sample review</span>':'<span class="pill green">Local review</span>')+'</div><p>'+escape(r.text)+'</p><span class="review-by">'+escape(r.name)+'</span></article>').join('');
+}
+$('review-form').addEventListener('submit',e=>{
+e.preventDefault();const name=$('review-name').value.trim(),text=$('review-text').value.trim(),rating=Number($('review-rating').value);
+if(name.length<2||text.length<10||text.length>600||!Number.isInteger(rating)||rating<1||rating>5){$('review-message').textContent='Enter your name and at least 10 characters of feedback.';return}
+state.reviews.unshift({id:'local-'+Date.now(),name,rating,text,demo:false});persist();$('review-form').reset();$('review-message').textContent='Review saved in this browser only. It is not published.';renderReviews();log('Submitted a local product review')
+});
+$('copyright-year').textContent=String(new Date().getFullYear());
 persist();isInitializing=false;navigate();
 })();
