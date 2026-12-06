@@ -2,6 +2,20 @@
 
 Full-stack Proofr internship assignment. **Frontend: HTML/CSS/JavaScript on Vercel. Backend: Express/Node.js on Render. Database: PostgreSQL.** Test email service: Resend. No email is ever addressed to founders in this assignment.
 
+## Current UI — REACH light SaaS workspace (December 2026)
+
+The entrypoint `index.html` is now the **REACH** unified single-page workspace, using the uploaded REACH logo embedded in the page, a white/blue left sidebar, realistic tables, and sections at `#overview`, `#profile`, `#founders`, `#composer`, and `#tracker`.
+
+- `reach.css` — responsive, white/light-grey and blue visual design.
+- `reach.js` — route navigation, live search, industry filters, relevance hints, bookmarking, editable email drafts, per-draft statuses, and activity history.
+- `reach-demo-data.js` — **28 fictional founders, 28 fictional startups, 24 populated email drafts, 12 initial bookmarks, 35 activity entries**. These are explicitly demonstration data, not sourced founder identities, real employment openings, or confirmed sends.
+- The demo workspace state is saved in browser localStorage as `reach.workspace.demo.v1`. It starts prepopulated in a new browser; editing a draft and profile changes the local demo state.
+- Legacy page paths `profile.html`, `discover.html`, `compose.html`, and `tracker.html` now redirect into the unified workspace.
+- `auth.html` has the matching light visual style but retains its prior **separate Render/PostgreSQL cloud workflow**, which still reads the older `founderreach.*.v1` local-storage keys. **Demo data is not silently pushed into PostgreSQL.** Cloud synchronization between the new workspace store and backend is a later integration task.
+- Nothing in the demo emails anyone, and the current backend remains separate. No Render/Vercel deployment has been requested in this update.
+
+**Run locally:** `npm test && npm run build`, then open the generated `dist/index.html` in a browser or serve `dist/` from a local static server. To reset the demo to its original 28/24/12/35 data, clear the `reach.workspace.demo.v1` localStorage key in browser Developer Tools.
+
 ## Architecture
 
 ```text
