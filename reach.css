@@ -17,3 +17,6 @@
 .filter-grid{grid-template-columns:minmax(0,1fr) 145px 140px 140px}
 @media(max-width:900px){.filter-grid{grid-template-columns:1fr 1fr}.filter-grid input{grid-column:1/-1}}
 @media(max-width:480px){.filter-grid{grid-template-columns:1fr}.filter-grid input{grid-column:auto}}
+
+/* Compact desktop navigation */
+@media(min-width:701px){.shell{grid-template-columns:150px minmax(0,1fr)}.sidebar{padding:14px 7px}.brand{padding:0 0 12px;margin-bottom:12px}.nav-link{padding:9px 5px;gap:5px;font-size:11px;min-width:0}.nav-icon{width:15px;font-size:15px;flex-shrink:0}.nav-counter{padding:1px 4px;font-size:9px}.nav-heading{padding:0 5px}.sidebar-footer{padding:12px 4px;overflow-wrap:anywhere}.sidebar .brand img{margin:0 auto}}
