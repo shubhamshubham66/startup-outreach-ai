@@ -682,6 +682,138 @@
       "email": null,
       "contact_status": "not_available",
       "is_demo": false
+    },
+    {
+      "id": "sarvam-ai-vivek-raghavan",
+      "name": "Vivek Raghavan",
+      "role": "Founder",
+      "company": "Sarvam AI",
+      "company_slug": "sarvam-ai",
+      "industry": "Generative AI",
+      "city": "India",
+      "website": "https://sarvam.ai/",
+      "summary": "Multilingual foundation models and AI tools",
+      "topics": [
+        "LLM",
+        "AI",
+        "Speech"
+      ],
+      "source": "https://www.sarvam.ai/about-us",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "sarvam-ai-pratyush-kumar",
+      "name": "Pratyush Kumar",
+      "role": "Founder",
+      "company": "Sarvam AI",
+      "company_slug": "sarvam-ai",
+      "industry": "Generative AI",
+      "city": "India",
+      "website": "https://sarvam.ai/",
+      "summary": "Multilingual foundation models and AI tools",
+      "topics": [
+        "LLM",
+        "AI",
+        "Speech"
+      ],
+      "source": "https://www.sarvam.ai/about-us",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "murf-ai-ankur-edkie",
+      "name": "Ankur Edkie",
+      "role": "Founder",
+      "company": "Murf AI",
+      "company_slug": "murf-ai",
+      "industry": "Voice AI",
+      "city": "Not verified",
+      "website": "https://murf.ai/",
+      "summary": "AI voice generation and speech tools",
+      "topics": [
+        "AI",
+        "Speech",
+        "SaaS"
+      ],
+      "source": "https://www.elevationcapital.com/portfolio/murf-ai",
+      "source_type": "investor",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "murf-ai-sneha-roy",
+      "name": "Sneha Roy",
+      "role": "Founder",
+      "company": "Murf AI",
+      "company_slug": "murf-ai",
+      "industry": "Voice AI",
+      "city": "Not verified",
+      "website": "https://murf.ai/",
+      "summary": "AI voice generation and speech tools",
+      "topics": [
+        "AI",
+        "Speech",
+        "SaaS"
+      ],
+      "source": "https://www.elevationcapital.com/portfolio/murf-ai",
+      "source_type": "investor",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "murf-ai-divyanshu-pandey",
+      "name": "Divyanshu Pandey",
+      "role": "Founder",
+      "company": "Murf AI",
+      "company_slug": "murf-ai",
+      "industry": "Voice AI",
+      "city": "Not verified",
+      "website": "https://murf.ai/",
+      "summary": "AI voice generation and speech tools",
+      "topics": [
+        "AI",
+        "Speech",
+        "SaaS"
+      ],
+      "source": "https://www.elevationcapital.com/portfolio/murf-ai",
+      "source_type": "investor",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "qure-ai-prashant-warier",
+      "name": "Prashant Warier",
+      "role": "Founder",
+      "company": "Qure.ai",
+      "company_slug": "qure-ai",
+      "industry": "Healthcare AI",
+      "city": "Not verified",
+      "website": "https://www.qure.ai/",
+      "summary": "AI tools for medical imaging",
+      "topics": [
+        "AI",
+        "Healthcare",
+        "Deep Learning"
+      ],
+      "source": "https://www.qure.ai/about-us",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
     }
   ]
 }
