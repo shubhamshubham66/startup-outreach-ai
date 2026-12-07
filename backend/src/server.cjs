@@ -83,6 +83,7 @@ app.post('/api/data',auth,async(req,res)=>{const uid=req.user.id,action=req.body
 try{
 if(action==='profile'){const d=req.body?.data;if(!d||typeof d!=='object'||Array.isArray(d))return fail(res,400,'Invalid profile');const fields=['fullName','education','role','experience','location','skills','interests','bio'];const cleaned={};for(const f of fields)cleaned[f]=typeof d[f]==='string'?d[f].slice(0,f==='bio'?1500:500):'';await db.query('insert into user_profiles(user_id,data) values($1,$2) on conflict(user_id) do update set data=$2,updated_at=now()',[uid,JSON.stringify(cleaned)]);return res.json({ok:true})}
 if(!validFounderId(founder))return fail(res,400,'Invalid founder');
+if(action==='draft'||action==='status'){const known=await db.query('select 1 from founders where id=$1 and is_demo=false',[founder]);if(!known.rows.length)return fail(res,404,'Founder not found in real catalog')}
 if(action==='draft'){const d=req.body?.data;if(!validDraft({...d,founderId:founder}))return fail(res,400,'Invalid draft');await db.query('insert into outreach_drafts(user_id,founder_id,subject,body) values($1,$2,$3,$4) on conflict(user_id,founder_id) do update set subject=$3,body=$4,updated_at=now()',[uid,founder,d.subject.trim(),d.body.trim()]);await db.query('insert into outreach_events(user_id,founder_id,type,detail) values($1,$2,$3,$4)',[uid,founder,'draft-saved','Saved draft']);return res.json({ok:true})}
 if(action==='delete-draft'){await db.query('delete from outreach_drafts where user_id=$1 and founder_id=$2',[uid,founder]);return res.json({ok:true})}
 if(action==='status'){const status=req.body?.status;if(!['draft','test-prepared','test-sent','archived'].includes(status))return fail(res,400,'Invalid status');await db.query('insert into outreach_statuses(user_id,founder_id,status) values($1,$2,$3) on conflict(user_id,founder_id) do update set status=$3,updated_at=now()',[uid,founder,status]);return res.json({ok:true})}
@@ -91,6 +92,7 @@ return fail(res,400,'Unknown action');
 });
 app.post('/api/test-email',auth,async(req,res)=>{
 const founder=req.body?.founderId;if(!validFounderId(founder))return fail(res,400,'Invalid founder');
+try{const found=await db.query('select 1 from founders where id=$1 and is_demo=false',[founder]);if(!found.rows.length)return fail(res,404,'Unknown founder record')}catch{return fail(res,503,'Catalog unavailable')}
 if(!emailReady())return fail(res,503,'Email provider not configured');
 const client=await db.connect();let reservation,draft;
 try{await client.query('begin');
