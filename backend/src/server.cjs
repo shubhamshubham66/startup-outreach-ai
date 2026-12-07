@@ -15,6 +15,23 @@ function fail(res,code,msg){return res.status(code).json({error:msg})}
 async function auth(req,res,next){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)return fail(res,401,'Sign in required');try{const payload=verify(match[1]);const {rows}=await db.query('select id,email,verified from users where id=$1',[payload.sub]);if(!rows[0]||!rows[0].verified)return fail(res,401,'Verified account required');req.user=rows[0];next()}catch{return fail(res,401,'Invalid or expired session')}}
 async function sendProvider(to,subject,body,key){const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{'Authorization':'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({from:process.env.TEST_EMAIL_FROM,to:[to],subject,text:body}),signal:AbortSignal.timeout(8000)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.id)throw Error('Email provider rejected request');return data.id}
 function emailReady(){return !!(process.env.RESEND_API_KEY&&process.env.TEST_EMAIL_FROM)}
+// Public, source-backed directory (no guessed contact details).
+const catalog=require('./catalog.cjs');
+app.get('/api/founders',async(req,res)=>{
+const q=typeof req.query.q==='string'?req.query.q.trim().slice(0,90):'';
+const industry=typeof req.query.industry==='string'?req.query.industry.trim().slice(0,80):'';
+const city=typeof req.query.city==='string'?req.query.city.trim().slice(0,80):'';
+const limit=Math.min(100,Math.max(1,Number.parseInt(req.query.limit,10)||50));
+const offset=Math.min(10000,Math.max(0,Number.parseInt(req.query.offset,10)||0));
+try{const result=await catalog.listFounders({q,industry,city,limit,offset});res.json({...result,limit,offset,source:'postgresql',note:'Historical founder/company affiliations, not verified job openings or contact emails.'})}catch{fail(res,503,'Founder catalog unavailable')}
+});
+app.get('/api/founders/:id',async(req,res)=>{
+if(!validFounderId(req.params.id))return fail(res,400,'Invalid ID');
+try{const {rows}=await db.query(`SELECT f.id,f.name,f.role,f.source_url AS source,f.source_type,f.source_checked_on,f.contact_status,f.email,s.name AS company,s.slug AS company_slug,s.industry,s.city,s.website,s.summary,s.topics FROM founders f JOIN startups s ON s.slug=f.startup_slug WHERE f.id=$1 AND f.is_demo=false`,[req.params.id]);if(!rows[0])return fail(res,404,'Founder not found');res.json({founder:rows[0]})}catch{fail(res,503,'Founder catalog unavailable')}
+});
+app.get('/api/startups',async(req,res)=>{
+try{const {rows}=await db.query('SELECT slug,name,industry,city,website,summary,topics FROM startups ORDER BY name LIMIT 200');res.json({startups:rows})}catch{fail(res,503,'Startup directory unavailable')}
+});
 app.get('/api/health',async(req,res)=>{try{await db.query('select 1');res.json({ok:true,database:'connected',emailConfigured:emailReady()})}catch{fail(res,503,'Database unavailable')}});
 app.post('/api/auth/register',async(req,res)=>{
 const email=normalizeEmail(req.body?.email),password=req.body?.password;
