@@ -7,8 +7,8 @@ const status=s=>{$('cloudStatus').textContent=s};
 const read=(key,fallback)=>{try{const x=JSON.parse(localStorage.getItem(key)||'null');return x||fallback}catch{return fallback}};
 async function request(path,method='GET',data,authorized=false){
 if(!/^https:\/\//.test(BASE))throw Error('Backend URL not configured in Vercel API_BASE_URL');
-const res=await fetch(BASE+path,{method,headers:{...(data?{'Content-Type':'application/json'}:{}),...(authorized?{'Authorization':'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});
-const json=await res.json().catch(()=>({}));if(!res.ok)throw Error(json.error||'Request failed');return json;
+let res;try{res=await fetch(BASE+path,{signal:AbortSignal.timeout(75000),method,headers:{...(data?{'Content-Type':'application/json'}:{}),...(authorized?{'Authorization':'Bearer '+token}:{})},...(data?{body:JSON.stringify(data)}:{})});}catch(e){throw Error(e.name==='TimeoutError'?'Server took too long to respond. Please retry.':'Cannot connect to the server. Check your connection and try again.')}
+const json=await res.json().catch(()=>({}));if(!res.ok)throw Error(json.error||(res.status===404?'Signup service is not deployed on the backend yet. Please try again after the backend update.':'Request failed (HTTP '+res.status+'). Please try again.'));return json;
 }
 function switchPanel(signed,email){$('authPanel').hidden=signed;$('signedPanel').hidden=!signed;if(signed)$('signedEmail').textContent=email}
 async function refresh(){if(!token){switchPanel(false);status('Sign in to sync with PostgreSQL. Local draft workflow is available offline.');return}
@@ -56,7 +56,7 @@ if(mode==='signup'){
 $('authPanel').hidden=true;$('signedPanel').hidden=true;$('signupPanel').hidden=false;
 let email='',ticket='';
 const step=n=>{for(const [i,id] of ['signupStart','signupVerify','signupComplete'].entries())$(id).hidden=i!==n};
-function bind(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{await fn()}catch(err){status(err.message)}finally{b.disabled=false}})}
+function bind(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');const label=b.textContent;b.disabled=true;b.textContent=id==='signupStart'?'Sending OTP…':'Please wait…';status(id==='signupStart'?'Connecting to server and sending verification email. This may take a moment.':'Processing your request…');try{await fn()}catch(err){status(err.message)}finally{b.disabled=false;b.textContent=label}})}
 bind('signupStart',async()=>{email=$('signupEmail').value.trim();await request('/api/auth/signup/start','POST',{email,fullName:$('signupName').value.trim()});step(1);status('OTP sent. Check your email.');$('signupCode').focus()});
 bind('signupVerify',async()=>{const x=await request('/api/auth/signup/verify','POST',{email,code:$('signupCode').value});ticket=x.ticket;step(2);status('Email verified. Create your password.')});
 bind('signupComplete',async()=>{const password=$('signupPassword').value,confirmPassword=$('signupConfirm').value;if(password!==confirmPassword)throw Error('Passwords do not match');await request('/api/auth/signup/complete','POST',{email,ticket,password,confirmPassword});location.href='auth.html?mode=login&created=1'});
