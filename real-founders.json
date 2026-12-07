@@ -1,0 +1,313 @@
+{
+  "updatedAt": "2026-12-07",
+  "records": [
+    {
+      "id": "razorpay-harshil-mathur",
+      "name": "Harshil Mathur",
+      "role": "Co-founder",
+      "company": "Razorpay",
+      "company_slug": "razorpay",
+      "industry": "Fintech",
+      "city": "Bengaluru",
+      "website": "https://razorpay.com/",
+      "summary": "Payments and financial services for businesses",
+      "topics": [
+        "Payments",
+        "API",
+        "Backend"
+      ],
+      "source": "https://www.ycombinator.com/companies/razorpay",
+      "source_type": "accelerator",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "razorpay-shashank-kumar",
+      "name": "Shashank Kumar",
+      "role": "Co-founder",
+      "company": "Razorpay",
+      "company_slug": "razorpay",
+      "industry": "Fintech",
+      "city": "Bengaluru",
+      "website": "https://razorpay.com/",
+      "summary": "Payments and financial services for businesses",
+      "topics": [
+        "Payments",
+        "API",
+        "Backend"
+      ],
+      "source": "https://www.ycombinator.com/companies/razorpay",
+      "source_type": "accelerator",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "postman-abhinav-asthana",
+      "name": "Abhinav Asthana",
+      "role": "Co-founder",
+      "company": "Postman",
+      "company_slug": "postman",
+      "industry": "Developer Tools",
+      "city": "Bengaluru",
+      "website": "https://www.postman.com/",
+      "summary": "API development and collaboration platform",
+      "topics": [
+        "API",
+        "JavaScript",
+        "Developer Tools"
+      ],
+      "source": "https://www.postman.com/company/about-postman/",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "postman-ankit-sobti",
+      "name": "Ankit Sobti",
+      "role": "Co-founder",
+      "company": "Postman",
+      "company_slug": "postman",
+      "industry": "Developer Tools",
+      "city": "Bengaluru",
+      "website": "https://www.postman.com/",
+      "summary": "API development and collaboration platform",
+      "topics": [
+        "API",
+        "JavaScript",
+        "Developer Tools"
+      ],
+      "source": "https://www.postman.com/company/about-postman/",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "postman-abhijit-kane",
+      "name": "Abhijit Kane",
+      "role": "Co-founder",
+      "company": "Postman",
+      "company_slug": "postman",
+      "industry": "Developer Tools",
+      "city": "Bengaluru",
+      "website": "https://www.postman.com/",
+      "summary": "API development and collaboration platform",
+      "topics": [
+        "API",
+        "JavaScript",
+        "Developer Tools"
+      ],
+      "source": "https://www.postman.com/company/about-postman/",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "browserstack-ritesh-arora",
+      "name": "Ritesh Arora",
+      "role": "Co-founder",
+      "company": "BrowserStack",
+      "company_slug": "browserstack",
+      "industry": "Developer Tools",
+      "city": "Mumbai",
+      "website": "https://www.browserstack.com/",
+      "summary": "Browser and mobile application testing platform",
+      "topics": [
+        "Testing",
+        "Automation",
+        "Engineering"
+      ],
+      "source": "https://www.browserstack.com/company",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "browserstack-nakul-aggarwal",
+      "name": "Nakul Aggarwal",
+      "role": "Co-founder",
+      "company": "BrowserStack",
+      "company_slug": "browserstack",
+      "industry": "Developer Tools",
+      "city": "Mumbai",
+      "website": "https://www.browserstack.com/",
+      "summary": "Browser and mobile application testing platform",
+      "topics": [
+        "Testing",
+        "Automation",
+        "Engineering"
+      ],
+      "source": "https://www.browserstack.com/company",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "hasura-tanmai-gopal",
+      "name": "Tanmai Gopal",
+      "role": "Co-founder",
+      "company": "Hasura",
+      "company_slug": "hasura",
+      "industry": "Developer Tools",
+      "city": "Bengaluru",
+      "website": "https://hasura.io/",
+      "summary": "Data APIs and developer infrastructure",
+      "topics": [
+        "API",
+        "PostgreSQL",
+        "GraphQL"
+      ],
+      "source": "https://lsvp.com/company/hasura/",
+      "source_type": "investor",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "hasura-rajoshi-ghosh",
+      "name": "Rajoshi Ghosh",
+      "role": "Co-founder",
+      "company": "Hasura",
+      "company_slug": "hasura",
+      "industry": "Developer Tools",
+      "city": "Bengaluru",
+      "website": "https://hasura.io/",
+      "summary": "Data APIs and developer infrastructure",
+      "topics": [
+        "API",
+        "PostgreSQL",
+        "GraphQL"
+      ],
+      "source": "https://lsvp.com/company/hasura/",
+      "source_type": "investor",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "meesho-vidit-aatrey",
+      "name": "Vidit Aatrey",
+      "role": "Co-founder",
+      "company": "Meesho",
+      "company_slug": "meesho",
+      "industry": "E-commerce",
+      "city": "Bengaluru",
+      "website": "https://www.meesho.io/",
+      "summary": "Online marketplace and commerce technology",
+      "topics": [
+        "E-commerce",
+        "Marketplace",
+        "Software"
+      ],
+      "source": "https://www.meesho.io/life",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "meesho-sanjeev-barnwal",
+      "name": "Sanjeev Barnwal",
+      "role": "Co-founder",
+      "company": "Meesho",
+      "company_slug": "meesho",
+      "industry": "E-commerce",
+      "city": "Bengaluru",
+      "website": "https://www.meesho.io/",
+      "summary": "Online marketplace and commerce technology",
+      "topics": [
+        "E-commerce",
+        "Marketplace",
+        "Software"
+      ],
+      "source": "https://www.meesho.io/life",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "chargebee-krish-subramanian",
+      "name": "Krish Subramanian",
+      "role": "Co-founder",
+      "company": "Chargebee",
+      "company_slug": "chargebee",
+      "industry": "SaaS",
+      "city": "Chennai",
+      "website": "https://www.chargebee.com/",
+      "summary": "Subscription and revenue management software",
+      "topics": [
+        "SaaS",
+        "Billing",
+        "API"
+      ],
+      "source": "https://www.chargebee.com/company/",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "chargebee-rajaraman-santhanam",
+      "name": "Rajaraman Santhanam",
+      "role": "Co-founder",
+      "company": "Chargebee",
+      "company_slug": "chargebee",
+      "industry": "SaaS",
+      "city": "Chennai",
+      "website": "https://www.chargebee.com/",
+      "summary": "Subscription and revenue management software",
+      "topics": [
+        "SaaS",
+        "Billing",
+        "API"
+      ],
+      "source": "https://www.chargebee.com/company/",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    },
+    {
+      "id": "freshworks-girish-mathrubootham",
+      "name": "Girish Mathrubootham",
+      "role": "Founder",
+      "company": "Freshworks",
+      "company_slug": "freshworks",
+      "industry": "SaaS",
+      "city": "Chennai",
+      "website": "https://www.freshworks.com/",
+      "summary": "Customer service and business software",
+      "topics": [
+        "SaaS",
+        "Customer Support",
+        "Software"
+      ],
+      "source": "https://www.freshworks.com/company/leadership/",
+      "source_type": "company",
+      "source_checked_on": "2026-12-07",
+      "email": null,
+      "contact_status": "not_available",
+      "is_demo": false
+    }
+  ]
+}
