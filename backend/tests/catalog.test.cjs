@@ -3,8 +3,8 @@ process.env.DATABASE_URL||='postgresql://test:test@localhost:5432/test';
 const {normalize}=require('../src/catalog.cjs');
 const {parseCsv}=require('../src/import-founders.cjs');
 const sample=JSON.parse(fs.readFileSync('data/real-founders.json','utf8')).records;
-test('catalog has 31 real sourced people from 14 companies with no private emails',()=>{
-assert.equal(sample.length,31);assert.equal(new Set(sample.map(x=>x.company_slug)).size,14);
+test('catalog retains at least 62 sourced people from 29 companies with unique IDs and no private emails',()=>{
+assert.ok(sample.length>=62);assert.ok(new Set(sample.map(x=>x.company_slug)).size>=29);assert.equal(new Set(sample.map(x=>x.id)).size,sample.length);
 assert.ok(sample.every(x=>x.is_demo===false&&x.email===null&&x.contact_status==='not_available'));
 assert.ok(sample.every(x=>x.source.startsWith('https://')&&x.source_checked_on));
 });
