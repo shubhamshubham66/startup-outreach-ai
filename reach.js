@@ -1,3 +1,4 @@
+try{if(localStorage.getItem('reach.compact')==='false')document.documentElement.classList.add('reach-wide-sidebar')}catch{}
 (()=>{'use strict';
 // Live directory first; reviewed static catalog is the offline fallback.
 let founders=[];const $=id=>document.getElementById(id);
