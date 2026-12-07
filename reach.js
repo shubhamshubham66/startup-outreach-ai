@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const seed=window.REACH_DEMO_DATA;if(!seed)return;
+// Live directory first; reviewed static catalog is the offline fallback.
 let founders=[];const $=id=>document.getElementById(id);
 const STORAGE='reach.workspace.real.v1',profileKey='founderreach.profile.v1',draftKey='founderreach.drafts.v1',bookmarkKey='founderreach.saved.v1';
 const safeParse=(s,f)=>{try{const x=JSON.parse(s);return x===null?f:x}catch{return f}};
