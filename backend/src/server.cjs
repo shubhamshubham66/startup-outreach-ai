@@ -13,10 +13,20 @@ function throttle(req,res,next){const key=req.ip+':'+req.path;const now=Date.now
 app.use('/api/auth',throttle);app.use('/api/test-email',throttle);
 function fail(res,code,msg){return res.status(code).json({error:msg})}
 async function auth(req,res,next){const match=/^Bearer (\S+)$/.exec(req.headers.authorization||'');if(!match)return fail(res,401,'Sign in required');try{const payload=verify(match[1]);const {rows}=await db.query('select id,email,verified from users where id=$1',[payload.sub]);if(!rows[0]||!rows[0].verified)return fail(res,401,'Verified account required');req.user=rows[0];next()}catch{return fail(res,401,'Invalid or expired session')}}
-async function sendProvider(to,subject,body,key){const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{'Authorization':'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({from:process.env.TEST_EMAIL_FROM,to:[to],subject,text:body}),signal:AbortSignal.timeout(8000)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.id)throw Error('Email provider rejected request');return data.id}
-function emailReady(){return !!(process.env.RESEND_API_KEY&&process.env.TEST_EMAIL_FROM)}
-// Public, source-backed directory (no guessed contact details).
-const catalog=require('./catalog.cjs');
+async function sendProvider(to,subject,body,key){
+if(process.env.BREVO_API_KEY&&process.env.BREVO_SENDER_EMAIL){
+if(!process.env.BREVO_API_KEY.startsWith('xkeysib-'))throw Error('Brevo REST API key required (not an SMTP key)');
+const senderEmail=process.env.BREVO_SENDER_EMAIL;
+if(!validEmail(senderEmail))throw Error('Brevo sender email invalid');
+const response=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'api-key':process.env.BREVO_API_KEY,'Content-Type':'application/json','accept':'application/json'},
+body:JSON.stringify({sender:{email:senderEmail,name:process.env.BREVO_SENDER_NAME||'REACH'},to:[{email:to}],subject,textContent:body}),signal:AbortSignal.timeout(8000)});
+const data=await response.json().catch(()=>({}));if(!response.ok||!data.messageId)throw Error('Brevo rejected email');return data.messageId;
+}
+if(!process.env.RESEND_API_KEY||!process.env.TEST_EMAIL_FROM)throw Error('Email provider missing');
+const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{'Authorization':'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({from:process.env.TEST_EMAIL_FROM,to:[to],subject,text:body}),signal:AbortSignal.timeout(8000)});
+const data=await response.json().catch(()=>({}));if(!response.ok||!data.id)throw Error('Email provider rejected request');return data.id;
+}
+function emailReady(){return !!((process.env.BREVO_API_KEY?.startsWith('xkeysib-')&&process.env.BREVO_SENDER_EMAIL)||(process.env.RESEND_API_KEY&&process.env.TEST_EMAIL_FROM))}
 app.get('/api/founders',async(req,res)=>{
 const q=typeof req.query.q==='string'?req.query.q.trim().slice(0,90):'';
 const industry=typeof req.query.industry==='string'?req.query.industry.trim().slice(0,80):'';
