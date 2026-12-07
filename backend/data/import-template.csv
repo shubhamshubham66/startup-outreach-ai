@@ -1,0 +1,3 @@
+id,name,role,company,company_slug,industry,city,website,summary,topics,source,source_type,source_checked_on
+razorpay-harshil-mathur,Harshil Mathur,Co-founder,Razorpay,razorpay,Fintech,Bengaluru,https://razorpay.com/,Payments and financial services for businesses,Payments;API;Backend,https://www.ycombinator.com/companies/razorpay,accelerator,2026-12-07
+postman-abhinav-asthana,Abhinav Asthana,Co-founder,Postman,postman,Developer Tools,Bengaluru,https://www.postman.com/,API development and collaboration platform,API;JavaScript;Developer Tools,https://www.postman.com/company/about-postman/,company,2026-12-07
