@@ -43,6 +43,32 @@ app.get('/api/startups',async(req,res)=>{
 try{const {rows}=await db.query('SELECT slug,name,industry,city,website,summary,topics FROM startups ORDER BY name LIMIT 200');res.json({startups:rows})}catch{fail(res,503,'Startup directory unavailable')}
 });
 app.get('/api/health',async(req,res)=>{try{await db.query('select 1');res.json({ok:true,database:'connected',emailConfigured:emailReady()})}catch{fail(res,503,'Database unavailable')}});
+app.post('/api/auth/signup/start',async(req,res)=>{
+const email=normalizeEmail(req.body?.email),name=typeof req.body?.fullName==='string'?req.body.fullName.trim():'';
+if(!validEmail(email)||name.length<2||name.length>120)return fail(res,400,'Enter your full name and valid email');
+if(!emailReady())return fail(res,503,'Verification mail service not configured');
+try{const existing=await db.query('select verified from users where email=$1',[email]);if(existing.rows[0]?.verified)return fail(res,409,'Account already exists. Please sign in.');
+const code=String(crypto.randomInt(100000,1000000));
+const q=await db.query("insert into signup_challenges(email,full_name,code_hash,expires_at) values($1,$2,$3,now()+interval '10 minutes') on conflict(email) do update set full_name=excluded.full_name,code_hash=excluded.code_hash,expires_at=excluded.expires_at,attempts=0,ticket_hash=null,sent_at=now() where signup_challenges.sent_at<now()-interval '60 seconds' returning email",[email,name,hashOtp(email+':'+code)]);
+if(!q.rows.length)return fail(res,429,'Wait 60 seconds before requesting another code');
+await sendProvider(email,'REACH signup verification','Your verification code is '+code+'. Expires in 10 minutes.','signup-'+crypto.randomUUID());return res.json({ok:true});
+}catch{return fail(res,503,'Could not send verification email. Try again later.')}
+});
+app.post('/api/auth/signup/verify',async(req,res)=>{
+const email=normalizeEmail(req.body?.email),code=String(req.body?.code||'');
+if(!validEmail(email)||!/^[0-9]{6}$/.test(code))return fail(res,400,'Enter a valid six-digit code');
+try{const q=await db.query("update signup_challenges set attempts=attempts+1 where email=$1 and expires_at>now() and attempts<5 and ticket_hash is null returning code_hash",[email]);if(!q.rows.length||!safeEqual(hashOtp(email+':'+code),q.rows[0].code_hash))return fail(res,400,'Code invalid or expired');
+const ticket=crypto.randomBytes(32).toString('hex');const result=await db.query("update signup_challenges set ticket_hash=$2,expires_at=now()+interval '10 minutes' where email=$1 and code_hash=$3 and ticket_hash is null and expires_at>now() returning email",[email,hashOtp(ticket),q.rows[0].code_hash]);if(!result.rows.length)return fail(res,400,'Request a new code');return res.json({ticket});
+}catch{return fail(res,500,'Verification failed')}
+});
+app.post('/api/auth/signup/complete',async(req,res)=>{
+const email=normalizeEmail(req.body?.email),{ticket,password,confirmPassword}=req.body||{};
+if(!validEmail(email)||typeof ticket!=='string'||!/^[a-f0-9]{64}$/.test(ticket)||typeof password!=='string'||password.length<10||Buffer.byteLength(password)>72||password!==confirmPassword)return fail(res,400,'Passwords must match and contain 10–72 bytes');
+let client;try{client=await db.connect();await client.query('begin');const q=await client.query('select full_name from signup_challenges where email=$1 and ticket_hash=$2 and expires_at>now() for update',[email,hashOtp(ticket)]);if(!q.rows.length){await client.query('rollback');return fail(res,400,'Verification expired. Start again.')}
+const hash=await bcrypt.hash(password,12);const u=await client.query('insert into users(email,password_hash,verified,full_name) values($1,$2,true,$3) on conflict(email) do update set password_hash=excluded.password_hash,verified=true,full_name=excluded.full_name where users.verified=false returning id',[email,hash,q.rows[0].full_name]);if(!u.rows.length){await client.query('rollback');return fail(res,409,'Account already exists. Please sign in.')}
+await client.query('delete from email_codes where user_id=$1',[u.rows[0].id]);await client.query('delete from signup_challenges where email=$1',[email]);await client.query('commit');return res.status(201).json({ok:true});
+}catch{if(client)await client.query('rollback').catch(()=>{});return fail(res,500,'Account creation failed')}finally{if(client)client.release()}
+});
 app.post('/api/auth/register',async(req,res)=>{
 const email=normalizeEmail(req.body?.email),password=req.body?.password;
 if(!validEmail(email)||typeof password!=='string'||password.length<10||password.length>128)return fail(res,400,'Valid email and password (10–128 characters) required');
