@@ -51,5 +51,7 @@ status('Downloaded '+(d.drafts||[]).filter(x=>ids.has(x.founder_id)).length+' re
 }catch(e){status('Download failed: '+e.message)}
 });
 
+const mode=new URLSearchParams(location.search).get('mode');
+if(mode==='signup'||mode==='login'){const signup=mode==='signup',form=$('loginForm'),submit=form.querySelector('button[type="submit"]'),register=$('registerButton');$('authPanel').querySelector('h2').textContent=signup?'Create your account':'Login to your account';$('authPassword').autocomplete=signup?'new-password':'current-password';if(signup){submit.hidden=true;register.classList.add('primary');form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();register.click()},true)}else{register.hidden=true}const alternate=document.createElement('a');alternate.className='btn';alternate.href='auth.html?mode='+(signup?'login':'signup');alternate.textContent=signup?'Already registered? Login':'New here? Sign up';form.querySelector('.cloud-actions').append(alternate)}
 refresh();
 })();
