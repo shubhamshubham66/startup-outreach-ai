@@ -1,17 +1,20 @@
 # FounderReach — Startup Outreach AI
 
-Full-stack Proofr internship assignment. **Frontend: HTML/CSS/JavaScript on Vercel. Backend: Express/Node.js on Render. Database: PostgreSQL.** Test email service: Resend. No email is ever addressed to founders in this assignment.
+> **Current real-data milestone (7 Dec 2026):** REACH now has 31 source-backed real founders from 14 companies, PostgreSQL catalog migration and read-only API, CSV importer, client-side live catalog with fallback snapshot, cloud sync of real drafts, and optional Brevo REST verification/self-only test. See [REAL_DATA.md](REAL_DATA.md). Earlier screenshots and descriptions of 28 fictional founders refer to an archived demo, not the current main directory. Real founder emails and job openings are not claimed.
+
+
+Full-stack Proofr internship assignment. **Frontend: HTML/CSS/JavaScript on Vercel. Backend: Express/Node.js on Render. Database: PostgreSQL.** Test email service: Brevo REST API or Resend fallback. No email is ever addressed to founders in this assignment.
 
 ## Current UI — REACH light SaaS workspace (December 2026)
 
-The entrypoint `index.html` is now the **REACH** unified single-page workspace, using the uploaded REACH logo embedded in the page, a white/blue left sidebar, realistic tables, and sections at `#overview`, `#profile`, `#founders`, `#composer`, and `#tracker`.
+The entrypoint `index.html` is the **REACH** unified single-page workspace, using the uploaded logo, a white/blue left sidebar, and sections at `#overview`, `#profile`, `#founders`, `#composer`, `#tracker`, `#about`, and `#reviews`.
 
 - `reach.css` — responsive, white/light-grey and blue visual design.
 - `reach.js` — route navigation, live search, industry filters, relevance hints, bookmarking, editable email drafts, per-draft statuses, and activity history.
-- `reach-demo-data.js` — **28 fictional founders, 28 fictional startups, 24 populated email drafts, 12 initial bookmarks, 35 activity entries**. These are explicitly demonstration data, not sourced founder identities, real employment openings, or confirmed sends.
-- The demo workspace state is saved in browser localStorage as `reach.workspace.demo.v1`. It starts prepopulated in a new browser; editing a draft and profile changes the local demo state.
+- `reach-demo-data.js` — **legacy demo archive only: 28 fictional founders, 24 populated drafts, 12 bookmarks and 35 activity entries**. These are explicitly demonstration data, not sourced founder identities, real employment openings, or confirmed sends.
+- The archived demo workspace uses localStorage `reach.workspace.demo.v1`; the current real directory uses `reach.workspace.real.v1`, starting with no fictional drafts.
 - Legacy page paths `profile.html`, `discover.html`, `compose.html`, and `tracker.html` now redirect into the unified workspace.
-- `auth.html` has the matching light visual style but retains its prior **separate Render/PostgreSQL cloud workflow**, which still reads the older `founderreach.*.v1` local-storage keys. **Demo data is not silently pushed into PostgreSQL.** Cloud synchronization between the new workspace store and backend is a later integration task.
+- `auth.html` has the matching light visual style but retains its prior **separate Render/PostgreSQL cloud workflow**, which still reads the older `founderreach.*.v1` local-storage keys. **Only matched source-backed real drafts are uploaded after authenticated user confirmation.** Cloud synchronization between the new workspace store and backend is a later integration task.
 - Nothing in the demo emails anyone, and the current backend remains separate. No Render/Vercel deployment has been requested in this update.
 
 **Run locally:** `npm test && npm run build`, then open the generated `dist/index.html` in a browser or serve `dist/` from a local static server. To reset the demo to its original 28/24/12/35 data, clear the `reach.workspace.demo.v1` localStorage key in browser Developer Tools.
@@ -93,7 +96,7 @@ TEST_EMAIL_FROM=FounderReach <test@your-verified-domain.example>
 
 Verify a sender domain with Resend before expecting email verification or test sends. Registration requires the email service to be configured.
 
-The Render PostgreSQL database plan may be paid. Review pricing before confirming creation. The sample database content is currently a curated JS dataset, not a populated PostgreSQL founders table.
+The Render PostgreSQL database plan may be paid. Review pricing before confirming creation. The 31-record source-backed catalog seeds PostgreSQL through the 002 migration + idempotent import at service start.
 
 ## 2. Vercel frontend deployment
 
