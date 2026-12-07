@@ -25,3 +25,5 @@
 
 /* Consistent professional navigation icons */
 .side-menu .nav-link{display:flex;align-items:center;gap:8px;min-height:38px;line-height:1.35;text-align:left}.side-menu .nav-icon,.side-menu .nav-link>svg{display:flex;align-items:center;justify-content:center;width:18px;height:18px;flex:0 0 18px}.side-menu .nav-icon svg{width:18px;height:18px;display:block}.side-menu .nav-counter{margin-left:auto;flex-shrink:0}.side-menu .nav-link strong{font-weight:700}.side-menu .nav-link:hover{background:#edf4fb}.side-menu .nav-link:focus-visible{outline:2px solid #165caa;outline-offset:2px}@media(min-width:701px){.side-menu{gap:4px}.side-menu .nav-link{padding:9px 6px;font-size:11px}}
+
+@media(min-width:701px){.reach-wide-sidebar .shell{grid-template-columns:225px minmax(0,1fr)}}
