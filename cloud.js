@@ -52,7 +52,16 @@ status('Downloaded '+(d.drafts||[]).filter(x=>ids.has(x.founder_id)).length+' re
 });
 
 const mode=new URLSearchParams(location.search).get('mode');
-if(mode==='signup'||mode==='login'){const signup=mode==='signup',form=$('loginForm'),submit=form.querySelector('button[type="submit"]'),register=$('registerButton');$('authPanel').querySelector('h2').textContent=signup?'Create your account':'Login to your account';$('authPassword').autocomplete=signup?'new-password':'current-password';if(signup){submit.hidden=true;register.classList.add('primary');form.addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();register.click()},true)}else{register.hidden=true}const alternate=document.createElement('a');alternate.className='btn';alternate.href='auth.html?mode='+(signup?'login':'signup');alternate.textContent=signup?'Already registered? Login':'New here? Sign up';form.querySelector('.cloud-actions').append(alternate)}
+if(mode==='signup'){
+$('authPanel').hidden=true;$('signedPanel').hidden=true;$('signupPanel').hidden=false;
+let email='',ticket='';
+const step=n=>{for(const [i,id] of ['signupStart','signupVerify','signupComplete'].entries())$(id).hidden=i!==n};
+function bind(id,fn){$(id).addEventListener('submit',async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{await fn()}catch(err){status(err.message)}finally{b.disabled=false}})}
+bind('signupStart',async()=>{email=$('signupEmail').value.trim();await request('/api/auth/signup/start','POST',{email,fullName:$('signupName').value.trim()});step(1);status('OTP sent. Check your email.');$('signupCode').focus()});
+bind('signupVerify',async()=>{const x=await request('/api/auth/signup/verify','POST',{email,code:$('signupCode').value});ticket=x.ticket;step(2);status('Email verified. Create your password.')});
+bind('signupComplete',async()=>{const password=$('signupPassword').value,confirmPassword=$('signupConfirm').value;if(password!==confirmPassword)throw Error('Passwords do not match');await request('/api/auth/signup/complete','POST',{email,ticket,password,confirmPassword});location.href='auth.html?mode=login&created=1'});
+$('signupRestart').addEventListener('click',()=>{ticket='';step(0);status('You can request another OTP after 60 seconds.')});status('Enter your name and email to begin.');
+}else if(mode==='login'){$('authPanel').querySelector('h2').textContent='Login to your account';$('registerButton').hidden=true;const a=document.createElement('a');a.href='auth.html?mode=signup';a.className='btn';a.textContent='New here? Sign up';$('loginForm').querySelector('.cloud-actions').append(a);const forgot=document.createElement('a');forgot.href='auth.html?mode=settings';forgot.textContent='Forgot password?';$('loginForm').append(forgot)}
 if(mode==='settings'){$('settingsPanel').hidden=false;const pref=$('compactPreference');pref.checked=localStorage.getItem('reach.compact')!=='false';pref.addEventListener('change',()=>{localStorage.setItem('reach.compact',String(pref.checked));$('preferenceStatus').textContent='Preference saved on this browser.'})}
-refresh();
+if(mode!=='signup')refresh().then(()=>{if(new URLSearchParams(location.search).get('created')==='1'&&!token)status('Account created successfully. Sign in with your email and password.')});
 })();
